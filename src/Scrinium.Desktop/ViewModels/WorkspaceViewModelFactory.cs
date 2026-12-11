@@ -22,9 +22,9 @@ public sealed class WorkspaceViewModelFactory(
         scope.StartWorker();
 
         var panel = new PanelHost(scope.Previews, settings, scope.Library, monitor, scope.Paths);
-        var sources = new SourcesViewModel(scope.Library, settings, picker, panel);
+        var knowledgeSources = new KnowledgeSourcesViewModel(scope.Library, settings, picker, panel);
         var chat = new ChatViewModel(scope.Answers, panel, scope.Sessions, loggers.CreateLogger<ChatViewModel>());
-        var opened = new WorkspaceViewModel(scope, sources, chat, panel);
+        var opened = new WorkspaceViewModel(scope, knowledgeSources, chat, panel);
         await opened.InitializeAsync();
         return opened;
     }
