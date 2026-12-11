@@ -3,7 +3,7 @@ using Scrinium.Core.Documents;
 
 namespace Scrinium.Desktop.ViewModels;
 
-public sealed partial class SourceItemViewModel(Document document, string currentEmbeddingModel, int position) : ObservableObject
+public sealed partial class KnowledgeSourceViewModel(Document document, string currentEmbeddingModel, int position) : ObservableObject
 {
     public Guid Id { get; } = document.Id;
 
@@ -20,12 +20,12 @@ public sealed partial class SourceItemViewModel(Document document, string curren
         _ => "TXT"
     };
 
-    public SourceStatus Status { get; } = document.State switch
+    public KnowledgeSourceStatus Status { get; } = document.State switch
     {
-        IndexState.Pending => SourceStatus.Waiting,
-        IndexState.Indexing => SourceStatus.Indexing,
-        IndexState.Ready => SourceStatus.Ready,
-        _ => SourceStatus.Failed
+        IndexState.Pending => KnowledgeSourceStatus.Waiting,
+        IndexState.Indexing => KnowledgeSourceStatus.Indexing,
+        IndexState.Ready => KnowledgeSourceStatus.Ready,
+        _ => KnowledgeSourceStatus.Failed
     };
 
     public bool IsStale { get; } =
@@ -45,11 +45,11 @@ public sealed partial class SourceItemViewModel(Document document, string curren
 
     public bool CanRetry => IsFailed;
 
-    public bool IsFailed => Status == SourceStatus.Failed;
+    public bool IsFailed => Status == KnowledgeSourceStatus.Failed;
 
-    public bool IsBusy => Status is SourceStatus.Waiting or SourceStatus.Indexing;
+    public bool IsBusy => Status is KnowledgeSourceStatus.Waiting or KnowledgeSourceStatus.Indexing;
 
-    public bool IsReady => Status == SourceStatus.Ready && !IsStale;
+    public bool IsReady => Status == KnowledgeSourceStatus.Ready && !IsStale;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCited))]

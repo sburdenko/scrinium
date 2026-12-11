@@ -31,12 +31,12 @@ public sealed class WorkbenchWindowTests
     }
 
     [AvaloniaFact]
-    public async Task The_window_has_the_archive_the_conversation_and_the_original_side_by_side()
+    public async Task The_window_has_the_knowledge_sources_the_conversation_and_the_original_side_by_side()
     {
         using var harness = await DesktopHarness.CreateAsync();
         var driver = WindowDriver.Open(harness);
 
-        Assert.Equal(280, driver.Find<Border>(b => b.Name == "ArchiveColumn", "archive column").Bounds.Width);
+        Assert.Equal(280, driver.Find<Border>(b => b.Name == "KnowledgeSourcesColumn", "knowledge sources column").Bounds.Width);
         Assert.Equal(420, driver.Find<RightPanelView>(_ => true, "original").Bounds.Width);
         Assert.Equal(1320 - 280 - 420, driver.Find<ChatView>(_ => true, "chat").Bounds.Width);
         Assert.True(driver.Shows("Click a citation number to see the passage"));
@@ -72,7 +72,7 @@ public sealed class WorkbenchWindowTests
     }
 
     [AvaloniaFact]
-    public async Task Files_dropped_on_the_window_are_added_to_the_archive()
+    public async Task Files_dropped_on_the_window_are_added_to_the_knowledge_sources()
     {
         using var harness = await DesktopHarness.CreateAsync();
         var driver = WindowDriver.Open(harness);
@@ -80,28 +80,28 @@ public sealed class WorkbenchWindowTests
         var second = harness.App.WriteFile("dropped-two.txt", "Second dropped note.");
 
         await driver.DropFilesAsync(driver.Find<ChatView>(_ => true, "chat"), first, second);
-        await driver.UntilAsync(() => harness.Sources.Items.Count == 2, "two archive rows");
+        await driver.UntilAsync(() => harness.KnowledgeSources.Items.Count == 2, "two knowledge source rows");
 
         Assert.True(driver.Shows("dropped-one.md"));
         Assert.True(driver.Shows("dropped-two.txt"));
     }
 
     [AvaloniaFact]
-    public async Task A_dropped_file_of_an_unsupported_type_is_reported_in_the_archive()
+    public async Task A_dropped_file_of_an_unsupported_type_is_reported_in_the_knowledge_sources()
     {
         using var harness = await DesktopHarness.CreateAsync();
         var driver = WindowDriver.Open(harness);
         var image = harness.App.WriteFile("photo.jpg", "not really a photo");
 
-        await driver.DropFilesAsync(driver.Find<ArchiveView>(_ => true, "archive"), image);
-        await driver.UntilAsync(() => harness.Sources.LastError.Length > 0, "the import error");
+        await driver.DropFilesAsync(driver.Find<KnowledgeSourcesView>(_ => true, "knowledge sources"), image);
+        await driver.UntilAsync(() => harness.KnowledgeSources.LastError.Length > 0, "the import error");
 
-        Assert.Empty(harness.Sources.Items);
+        Assert.Empty(harness.KnowledgeSources.Items);
         Assert.Contains(driver.All<TextBlock>(), t => t.Text?.Contains("photo.jpg: unsupported format") == true);
     }
 
     [AvaloniaFact]
-    public async Task The_delete_button_of_an_archive_row_shows_only_while_the_row_is_hovered()
+    public async Task The_delete_button_of_a_knowledge_source_row_shows_only_while_the_row_is_hovered()
     {
         var (harness, driver) = await OpenWithTwoPlansAsync("unused");
         using var _ = harness;
@@ -113,7 +113,7 @@ public sealed class WorkbenchWindowTests
         var delete = Assert.Single(driver.All<Button>(), b => WindowDriver.NameOf(b) == "Delete");
 
         driver.Click(delete);
-        await driver.UntilAsync(() => harness.Sources.Items.Count == 1, "the row to disappear");
+        await driver.UntilAsync(() => harness.KnowledgeSources.Items.Count == 1, "the row to disappear");
         driver.HoverAway();
 
         Assert.False(driver.Shows("free.txt"));
@@ -121,7 +121,7 @@ public sealed class WorkbenchWindowTests
     }
 
     [AvaloniaFact]
-    public async Task Clicking_an_archive_row_opens_the_whole_document_without_a_passage()
+    public async Task Clicking_a_knowledge_source_row_opens_the_whole_document_without_a_passage()
     {
         var (harness, driver) = await OpenWithTwoPlansAsync("unused");
         using var _ = harness;

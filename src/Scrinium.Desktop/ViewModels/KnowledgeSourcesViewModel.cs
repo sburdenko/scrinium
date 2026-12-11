@@ -9,7 +9,7 @@ using Scrinium.Desktop.Services;
 
 namespace Scrinium.Desktop.ViewModels;
 
-public sealed partial class SourcesViewModel : ObservableObject, IDisposable
+public sealed partial class KnowledgeSourcesViewModel : ObservableObject, IDisposable
 {
     private readonly DocumentLibrary _library;
     private readonly ISettingsProvider _settings;
@@ -20,7 +20,7 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
     private Guid? _openDocumentId;
     private int _reloadScheduled;
 
-    public SourcesViewModel(DocumentLibrary library, ISettingsProvider settings, IFilePicker picker, PanelHost panel)
+    public KnowledgeSourcesViewModel(DocumentLibrary library, ISettingsProvider settings, IFilePicker picker, PanelHost panel)
     {
         _library = library;
         _settings = settings;
@@ -31,7 +31,7 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
 
     public void Dispose() => _library.DocumentChanged -= OnDocumentChanged;
 
-    public ObservableCollection<SourceItemViewModel> Items { get; } = [];
+    public ObservableCollection<KnowledgeSourceViewModel> Items { get; } = [];
 
     [ObservableProperty]
     private string _filter = "";
@@ -77,17 +77,17 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
     private async Task AddFilesAsync() => await ImportPathsAsync(await _picker.PickDocumentsAsync());
 
     [RelayCommand]
-    private async Task DeleteAsync(SourceItemViewModel item)
+    private async Task DeleteAsync(KnowledgeSourceViewModel item)
     {
         await _library.DeleteAsync(item.Id);
         _panel.ResetOriginalIfShowing(item.Id);
     }
 
     [RelayCommand]
-    private Task RetryAsync(SourceItemViewModel item) => _library.RetryAsync(item.Id);
+    private Task RetryAsync(KnowledgeSourceViewModel item) => _library.RetryAsync(item.Id);
 
     [RelayCommand]
-    private Task OpenAsync(SourceItemViewModel item) =>
+    private Task OpenAsync(KnowledgeSourceViewModel item) =>
         _panel.ShowPreviewAsync(PreviewRequest.ForDocument(item.Id, item.Title));
 
     [RelayCommand]
@@ -101,7 +101,7 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
             ApplyMarks(item);
     }
 
-    private void ApplyMarks(SourceItemViewModel item)
+    private void ApplyMarks(KnowledgeSourceViewModel item)
     {
         item.CitationMarks = string.Join(" · ", _markedCitations
             .Where(c => c.Location.DocumentId == item.Id)
@@ -144,7 +144,7 @@ public sealed partial class SourcesViewModel : ObservableObject, IDisposable
     {
         var model = _settings.Current.EmbeddingModel;
         var visible = _documents
-            .Select((d, index) => new SourceItemViewModel(d, model, index))
+            .Select((d, index) => new KnowledgeSourceViewModel(d, model, index))
             .Where(i => string.IsNullOrWhiteSpace(Filter) || i.Title.Contains(Filter.Trim(), StringComparison.OrdinalIgnoreCase))
             .ToList();
 

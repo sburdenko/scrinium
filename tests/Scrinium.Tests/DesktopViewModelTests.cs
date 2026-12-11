@@ -98,7 +98,7 @@ public sealed class PanelHostTests
     }
 
     [Fact]
-    public async Task A_document_opened_from_the_archive_has_no_passage_and_no_pager()
+    public async Task A_document_opened_from_the_knowledge_sources_has_no_passage_and_no_pager()
     {
         using var harness = await DesktopHarness.CreateAsync();
         var document = await harness.AddDocumentAsync("note.txt", "Engine noise got louder in September.");
@@ -335,7 +335,7 @@ public sealed class ExchangeTests
     }
 }
 
-public sealed class ArchiveRowTests
+public sealed class KnowledgeSourceRowTests
 {
     [Fact]
     public async Task A_ready_document_shows_its_type_and_chunk_count()
@@ -343,7 +343,7 @@ public sealed class ArchiveRowTests
         using var harness = await DesktopHarness.CreateAsync();
         await harness.AddDocumentAsync("note.txt", "Engine noise got louder in September.");
 
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
 
         Assert.Equal("TXT · 1 chunk", row.DetailText);
         Assert.Equal("01", row.NumberText);
@@ -356,7 +356,7 @@ public sealed class ArchiveRowTests
         using var harness = await DesktopHarness.CreateAsync();
         await harness.AddDocumentAsync("guide.html", "<html><body><h1>Guide</h1><p>Install the agent.</p></body></html>");
 
-        Assert.Equal("HTML · 1 chunk", Assert.Single(harness.Sources.Items).DetailText);
+        Assert.Equal("HTML · 1 chunk", Assert.Single(harness.KnowledgeSources.Items).DetailText);
     }
 
     [Fact]
@@ -365,7 +365,7 @@ public sealed class ArchiveRowTests
         using var harness = await DesktopHarness.CreateAsync();
         await harness.AddDocumentAsync("handbook.docx", new TestDocx().Heading(1, "Travel").Paragraph("Book trains first.").Build());
 
-        Assert.Equal("DOCX · 1 chunk", Assert.Single(harness.Sources.Items).DetailText);
+        Assert.Equal("DOCX · 1 chunk", Assert.Single(harness.KnowledgeSources.Items).DetailText);
     }
 
     [Fact]
@@ -375,7 +375,7 @@ public sealed class ArchiveRowTests
         harness.App.Embedder.FailWith = new HttpRequestException("model server is down");
         await harness.AddDocumentAsync("broken.txt", "This will fail to index.");
 
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
 
         Assert.True(row.CanRetry);
         Assert.Contains("model server is down", row.DetailText);
@@ -389,7 +389,7 @@ public sealed class ArchiveRowTests
         await harness.AddDocumentAsync("a.txt", "First note.");
         await harness.AddDocumentAsync("b.txt", "Second note.");
 
-        Assert.Equal("2 · bge-m3", harness.Sources.Summary);
+        Assert.Equal("2 · bge-m3", harness.KnowledgeSources.Summary);
     }
 
     [Fact]
@@ -399,9 +399,9 @@ public sealed class ArchiveRowTests
         await harness.AddDocumentAsync("alpha.txt", "First note.");
         await harness.AddDocumentAsync("beta.txt", "Second note.");
 
-        harness.Sources.Filter = "beta";
+        harness.KnowledgeSources.Filter = "beta";
 
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
         Assert.Equal("beta.txt", row.Title);
         Assert.NotEqual("", row.NumberText);
     }
@@ -413,7 +413,7 @@ public sealed class ArchiveRowTests
         await harness.AddDocumentAsync("note.txt", "Engine noise got louder in September.");
         await harness.AskAsync("engine noise louder");
 
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
 
         Assert.Equal("1", row.CitationMarks);
         Assert.True(row.IsOpenInOriginal);
@@ -428,7 +428,7 @@ public sealed class ArchiveRowTests
 
         harness.Main.NewQuestionCommand.Execute(null);
 
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
         Assert.Equal("", row.CitationMarks);
     }
 
@@ -437,13 +437,13 @@ public sealed class ArchiveRowTests
     {
         using var harness = await DesktopHarness.CreateAsync();
         await harness.AddDocumentAsync("note.txt", "Engine noise got louder in September.");
-        var row = Assert.Single(harness.Sources.Items);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
 
-        await harness.Sources.OpenCommand.ExecuteAsync(row);
+        await harness.KnowledgeSources.OpenCommand.ExecuteAsync(row);
 
         var original = (PreviewPanelViewModel)harness.Panel.Current;
         Assert.Equal(OriginalState.Document, original.State);
-        Assert.True(harness.Sources.Items.Single().IsOpenInOriginal);
+        Assert.True(harness.KnowledgeSources.Items.Single().IsOpenInOriginal);
     }
 
     [Fact]
@@ -451,10 +451,10 @@ public sealed class ArchiveRowTests
     {
         using var harness = await DesktopHarness.CreateAsync();
         await harness.AddDocumentAsync("note.txt", "Engine noise got louder in September.");
-        var row = Assert.Single(harness.Sources.Items);
-        await harness.Sources.OpenCommand.ExecuteAsync(row);
+        var row = Assert.Single(harness.KnowledgeSources.Items);
+        await harness.KnowledgeSources.OpenCommand.ExecuteAsync(row);
 
-        await harness.Sources.DeleteCommand.ExecuteAsync(row);
+        await harness.KnowledgeSources.DeleteCommand.ExecuteAsync(row);
 
         var original = (PreviewPanelViewModel)harness.Panel.Current;
         Assert.Equal(OriginalState.Empty, original.State);
@@ -584,7 +584,7 @@ public sealed class WorkspaceSwitchingTests
         await harness.Main.CreateWorkspaceCommand.ExecuteAsync(null);
 
         Assert.Equal("Kestrel Analytics", harness.Active.Workspace.Name);
-        Assert.Empty(harness.Sources.Items);
+        Assert.Empty(harness.KnowledgeSources.Items);
         Assert.Empty(harness.Chat.Exchanges);
         Assert.Empty(harness.Chat.RecentSessions);
         Assert.Equal("kestrel-analytics", harness.App.Settings.Current.Workspace);
@@ -603,7 +603,7 @@ public sealed class WorkspaceSwitchingTests
 
         await harness.Main.SwitchToAsync(harness.Main.Workspaces.Single(w => w.Name == "Personal"));
 
-        Assert.Equal("note.txt", Assert.Single(harness.Sources.Items).Title);
+        Assert.Equal("note.txt", Assert.Single(harness.KnowledgeSources.Items).Title);
         Assert.Equal("engine noise louder", Assert.Single(harness.Chat.RecentSessions).Title);
     }
 
@@ -656,10 +656,10 @@ public sealed class WorkspaceSwitchingTests
     {
         using var harness = await DesktopHarness.CreateAsync();
 
-        await harness.Sources.ImportPathsAsync([harness.App.WriteFile("old.doc", "x")]);
+        await harness.KnowledgeSources.ImportPathsAsync([harness.App.WriteFile("old.doc", "x")]);
 
-        Assert.StartsWith("old.doc: ", harness.Sources.LastError);
-        Assert.Contains("Save it as .docx", harness.Sources.LastError);
+        Assert.StartsWith("old.doc: ", harness.KnowledgeSources.LastError);
+        Assert.Contains("Save it as .docx", harness.KnowledgeSources.LastError);
         Assert.Empty(await harness.Active.Scope.Library.ListAsync());
     }
 
@@ -670,9 +670,9 @@ public sealed class WorkspaceSwitchingTests
         await harness.Active.Scope.DisposeAsync();
         Directory.Delete(harness.Active.Scope.Paths.Root, recursive: true);
 
-        await harness.Sources.InitializeAsync();
+        await harness.KnowledgeSources.InitializeAsync();
 
-        Assert.StartsWith("Could not read the archive", harness.Sources.LastError);
+        Assert.StartsWith("Could not read the archive", harness.KnowledgeSources.LastError);
     }
 
     [Fact]

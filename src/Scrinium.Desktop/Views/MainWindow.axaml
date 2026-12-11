@@ -46,7 +46,7 @@
 
     <views:OllamaBanner Grid.Row="1" Grid.ColumnSpan="3" DataContext="{Binding Banner}" IsVisible="{Binding IsVisible}" />
 
-    <Border x:Name="ArchiveColumn" Grid.Row="2" Grid.Column="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,2,0">
+    <Border x:Name="KnowledgeSourcesColumn" Grid.Row="2" Grid.Column="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,2,0">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="20,16,20,4">
           <TextBlock Classes="label" Text="WORKSPACE" />
@@ -79,7 +79,7 @@
           <TextBlock Text="{Binding WorkspaceError}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Danger}"
                      IsVisible="{Binding WorkspaceError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
-        <views:ArchiveView DataContext="{Binding Active.Sources}" />
+        <views:KnowledgeSourcesView DataContext="{Binding Active.KnowledgeSources}" />
       </DockPanel>
     </Border>
     <views:ChatView Grid.Row="2" Grid.Column="1" DataContext="{Binding Active.Chat}" />

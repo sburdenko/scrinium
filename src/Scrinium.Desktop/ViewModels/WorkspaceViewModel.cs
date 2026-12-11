@@ -4,18 +4,18 @@ namespace Scrinium.Desktop.ViewModels;
 
 public sealed class WorkspaceViewModel : IAsyncDisposable
 {
-    public WorkspaceViewModel(WorkspaceScope scope, SourcesViewModel sources, ChatViewModel chat, PanelHost panel)
+    public WorkspaceViewModel(WorkspaceScope scope, KnowledgeSourcesViewModel knowledgeSources, ChatViewModel chat, PanelHost panel)
     {
         Scope = scope;
-        Sources = sources;
+        KnowledgeSources = knowledgeSources;
         Chat = chat;
         Panel = panel;
 
-        chat.CitationStateChanged += RefreshArchiveMarks;
+        chat.CitationStateChanged += RefreshKnowledgeSourceMarks;
         panel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PanelHost.Current))
-                RefreshArchiveMarks();
+                RefreshKnowledgeSourceMarks();
         };
     }
 
@@ -23,7 +23,7 @@ public sealed class WorkspaceViewModel : IAsyncDisposable
 
     public Workspace Workspace => Scope.Workspace;
 
-    public SourcesViewModel Sources { get; }
+    public KnowledgeSourcesViewModel KnowledgeSources { get; }
 
     public ChatViewModel Chat { get; }
 
@@ -31,19 +31,19 @@ public sealed class WorkspaceViewModel : IAsyncDisposable
 
     public async Task InitializeAsync()
     {
-        await Sources.InitializeAsync();
+        await KnowledgeSources.InitializeAsync();
         await Chat.LoadRecentSessionsAsync();
     }
 
     public ValueTask DisposeAsync()
     {
-        Sources.Dispose();
+        KnowledgeSources.Dispose();
         return Scope.DisposeAsync();
     }
 
-    private void RefreshArchiveMarks()
+    private void RefreshKnowledgeSourceMarks()
     {
         var open = (Panel.Current as PreviewPanelViewModel)?.DocumentId;
-        Sources.Mark(Chat.FocusedExchange?.Answer.CitedCitations ?? [], open);
+        KnowledgeSources.Mark(Chat.FocusedExchange?.Answer.CitedCitations ?? [], open);
     }
 }

@@ -39,7 +39,7 @@ public sealed class DesktopHarness : IDisposable
 
     public PanelHost Panel => Active.Panel;
 
-    public SourcesViewModel Sources => Active.Sources;
+    public KnowledgeSourcesViewModel KnowledgeSources => Active.KnowledgeSources;
 
     public ChatViewModel Chat => Active.Chat;
 
@@ -74,7 +74,7 @@ public sealed class DesktopHarness : IDisposable
 
             if (current.State is IndexState.Ready or IndexState.Failed)
             {
-                await Sources.InitializeAsync();
+                await KnowledgeSources.InitializeAsync();
                 return current;
             }
 
@@ -96,7 +96,7 @@ public sealed class DesktopHarness : IDisposable
 
     public void Dispose()
     {
-        Main.Active?.Sources.Dispose();
+        Main.Active?.KnowledgeSources.Dispose();
         Main.Active?.Scope.StopWorker();
         _ownedTemp?.Dispose();
     }

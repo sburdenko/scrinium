@@ -32,6 +32,6 @@ public partial class MainWindow : Window
             return;
 
         if (main.Active is { } active)
-            await active.Sources.ImportPathsAsync(paths);
+            await active.KnowledgeSources.ImportPathsAsync(paths);
     }
 }

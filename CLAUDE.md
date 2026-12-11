@@ -28,6 +28,11 @@ Warnings are errors. Package versions live in `Directory.Packages.props`.
 - Core has no boolean properties and no mutable public properties: model a state as an enum or a type.
 - Models are reached only through `IChatClient` and `IEmbeddingGenerator`.
 
+## Terms
+
+- A **knowledge source** is one item the answers draw from: a document now, a recording or a scan later. The panel that lists them is **Knowledge sources** (`KnowledgeSourcesView`, `KnowledgeSourcesViewModel`, one row `KnowledgeSourceViewModel`).
+- Where items come from (a watched folder, the phone, an upload endpoint) is a **connection**, never a "source".
+
 ## Working rules
 
 - Test first. Desktop logic goes into view models that tests can drive; views stay thin.
